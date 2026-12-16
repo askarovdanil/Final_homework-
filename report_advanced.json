@@ -1,0 +1,559 @@
+{
+  "project": "Автоматизированный мониторинг и реагирование на угрозы",
+  "schema_version": "2.0",
+  "advanced_blocks": [
+    "A",
+    "B"
+  ],
+  "generated_at": "2026-12-16T07:35:27.167949Z",
+  "mode": "demo",
+  "run_status": "complete",
+  "api_is_simulated": true,
+  "sources": [
+    {
+      "name": "Suricata",
+      "status": "ok",
+      "file": "eve.json",
+      "valid_events": 39,
+      "invalid_lines": 0,
+      "ignored_events": 0,
+      "issues": [],
+      "sha256": "6795916ccf1f97f5b84b7d5327e57443f8fe1d679e2d15090676837e60cb3439",
+      "event_types": {
+        "dns": 30,
+        "flow": 3,
+        "alert": 6
+      }
+    },
+    {
+      "name": "VirusTotal",
+      "status": "ok",
+      "data_origin": "synthetic_local_api",
+      "request_count": 4,
+      "successful_requests": 4,
+      "candidate_ips": [
+        "192.0.2.53",
+        "198.51.100.10",
+        "198.51.100.88",
+        "203.0.113.20"
+      ],
+      "unchecked_ips": [],
+      "results": [
+        {
+          "ip": "192.0.2.53",
+          "status": "ok",
+          "http_status": 200,
+          "malicious": 0,
+          "suspicious": 0,
+          "checked_at": "2026-12-16T07:35:26.663637Z",
+          "last_analysis_date": 1797400800
+        },
+        {
+          "ip": "198.51.100.10",
+          "status": "ok",
+          "http_status": 200,
+          "malicious": 12,
+          "suspicious": 2,
+          "checked_at": "2026-12-16T07:35:26.664937Z",
+          "last_analysis_date": 1797400800
+        },
+        {
+          "ip": "198.51.100.88",
+          "status": "ok",
+          "http_status": 200,
+          "malicious": 0,
+          "suspicious": 0,
+          "checked_at": "2026-12-16T07:35:26.665856Z",
+          "last_analysis_date": 1797400800
+        },
+        {
+          "ip": "203.0.113.20",
+          "status": "ok",
+          "http_status": 200,
+          "malicious": 0,
+          "suspicious": 4,
+          "checked_at": "2026-12-16T07:35:26.666857Z",
+          "last_analysis_date": 1797400800
+        }
+      ],
+      "issues": []
+    }
+  ],
+  "correlation_key": "ip",
+  "risk_model": {
+    "weights": {
+      "virustotal": 45,
+      "frequency": 25,
+      "indicator": 30
+    },
+    "vt_normalization": 10,
+    "suspicious_multiplier": 0.5,
+    "frequency_normalization": 10,
+    "alert_factors": {
+      "1": 1.0,
+      "2": 0.6,
+      "3": 0.2
+    },
+    "dns_indicator_factor": 1.0,
+    "thresholds": {
+      "medium": 25,
+      "high": 50,
+      "critical": 75
+    }
+  },
+  "analysis_settings": {
+    "dns_threshold": 10,
+    "window_seconds": 60,
+    "vt_threshold": 3,
+    "api_limit": 4
+  },
+  "summary": {
+    "events_analyzed": 39,
+    "threats_total": 4,
+    "threats_by_risk_level": {
+      "low": 1,
+      "medium": 1,
+      "high": 1,
+      "critical": 1
+    },
+    "correlated_with_both_sources": 3,
+    "simulated_blocks": 1,
+    "console_notifications": 2
+  },
+  "threats": [
+    {
+      "id": "T001",
+      "ip": "10.0.0.10",
+      "correlation_key": "ip",
+      "sources": [
+        "suricata"
+      ],
+      "signals": [
+        "dns_rate"
+      ],
+      "first_seen": "2026-12-16T07:00:57Z",
+      "last_seen": "2026-12-16T07:01:30Z",
+      "event_count": 12,
+      "log_evidence": {
+        "ip": "10.0.0.10",
+        "event_count": 12,
+        "first_seen": "2026-12-16T07:00:57Z",
+        "last_seen": "2026-12-16T07:01:30Z",
+        "frequency_peak": {
+          "count": 12,
+          "lines": [
+            8,
+            10,
+            13,
+            17,
+            19,
+            22,
+            24,
+            26,
+            28,
+            30,
+            32,
+            34
+          ],
+          "start": "2026-12-16T07:00:57Z",
+          "end": "2026-12-16T07:01:30Z"
+        },
+        "dns_peak": {
+          "count": 12,
+          "lines": [
+            8,
+            10,
+            13,
+            17,
+            19,
+            22,
+            24,
+            26,
+            28,
+            30,
+            32,
+            34
+          ],
+          "start": "2026-12-16T07:00:57Z",
+          "end": "2026-12-16T07:01:30Z"
+        },
+        "dns_queries_total": 12,
+        "alert_severity": null,
+        "alert_count": 0,
+        "signatures": [],
+        "log_lines": [
+          8,
+          10,
+          13,
+          17,
+          19,
+          22,
+          24,
+          26,
+          28,
+          30,
+          32,
+          34
+        ]
+      },
+      "api_evidence": null,
+      "risk_score": 55.0,
+      "risk_level": "высокий",
+      "risk_level_key": "high",
+      "risk_factors": {
+        "virustotal": {
+          "value": null,
+          "available": false,
+          "applicable": false,
+          "weight": 45,
+          "contribution": 0.0
+        },
+        "frequency": {
+          "value": 1.0,
+          "available": true,
+          "applicable": true,
+          "weight": 25,
+          "contribution": 25.0
+        },
+        "indicator": {
+          "value": 1.0,
+          "available": true,
+          "applicable": true,
+          "weight": 30,
+          "contribution": 30.0
+        }
+      },
+      "risk_is_lower_bound": false,
+      "missing_factors": [],
+      "response": [
+        "notify_console"
+      ]
+    },
+    {
+      "id": "T002",
+      "ip": "198.51.100.10",
+      "correlation_key": "ip",
+      "sources": [
+        "suricata",
+        "virustotal"
+      ],
+      "signals": [
+        "suricata_alert",
+        "ip_reputation"
+      ],
+      "first_seen": "2026-12-16T07:00:10Z",
+      "last_seen": "2026-12-16T07:00:30Z",
+      "event_count": 3,
+      "log_evidence": {
+        "ip": "198.51.100.10",
+        "event_count": 3,
+        "first_seen": "2026-12-16T07:00:10Z",
+        "last_seen": "2026-12-16T07:00:30Z",
+        "frequency_peak": {
+          "count": 3,
+          "lines": [
+            4,
+            5,
+            6
+          ],
+          "start": "2026-12-16T07:00:10Z",
+          "end": "2026-12-16T07:00:30Z"
+        },
+        "dns_peak": {
+          "count": 0,
+          "lines": [],
+          "start": null,
+          "end": null
+        },
+        "dns_queries_total": 0,
+        "alert_severity": 1,
+        "alert_count": 3,
+        "signatures": [
+          "DEMO Possible command-and-control traffic"
+        ],
+        "log_lines": [
+          4,
+          5,
+          6
+        ]
+      },
+      "api_evidence": {
+        "ip": "198.51.100.10",
+        "status": "ok",
+        "http_status": 200,
+        "malicious": 12,
+        "suspicious": 2,
+        "checked_at": "2026-12-16T07:35:26.664937Z",
+        "last_analysis_date": 1797400800
+      },
+      "risk_score": 82.5,
+      "risk_level": "критический",
+      "risk_level_key": "critical",
+      "risk_factors": {
+        "virustotal": {
+          "value": 1.0,
+          "available": true,
+          "applicable": true,
+          "weight": 45,
+          "contribution": 45.0
+        },
+        "frequency": {
+          "value": 0.3,
+          "available": true,
+          "applicable": true,
+          "weight": 25,
+          "contribution": 7.5
+        },
+        "indicator": {
+          "value": 1.0,
+          "available": true,
+          "applicable": true,
+          "weight": 30,
+          "contribution": 30.0
+        }
+      },
+      "risk_is_lower_bound": false,
+      "missing_factors": [],
+      "response": [
+        "simulate_block",
+        "notify_console"
+      ]
+    },
+    {
+      "id": "T003",
+      "ip": "198.51.100.88",
+      "correlation_key": "ip",
+      "sources": [
+        "suricata",
+        "virustotal"
+      ],
+      "signals": [
+        "suricata_alert"
+      ],
+      "first_seen": "2026-12-16T07:00:02Z",
+      "last_seen": "2026-12-16T07:03:20Z",
+      "event_count": 4,
+      "log_evidence": {
+        "ip": "198.51.100.88",
+        "event_count": 4,
+        "first_seen": "2026-12-16T07:00:02Z",
+        "last_seen": "2026-12-16T07:03:20Z",
+        "frequency_peak": {
+          "count": 2,
+          "lines": [
+            3,
+            7
+          ],
+          "start": "2026-12-16T07:00:02Z",
+          "end": "2026-12-16T07:00:40Z"
+        },
+        "dns_peak": {
+          "count": 0,
+          "lines": [],
+          "start": null,
+          "end": null
+        },
+        "dns_queries_total": 0,
+        "alert_severity": 3,
+        "alert_count": 1,
+        "signatures": [
+          "DEMO Informational network activity"
+        ],
+        "log_lines": [
+          3,
+          7,
+          36,
+          39
+        ]
+      },
+      "api_evidence": {
+        "ip": "198.51.100.88",
+        "status": "ok",
+        "http_status": 200,
+        "malicious": 0,
+        "suspicious": 0,
+        "checked_at": "2026-12-16T07:35:26.665856Z",
+        "last_analysis_date": 1797400800
+      },
+      "risk_score": 11.0,
+      "risk_level": "низкий",
+      "risk_level_key": "low",
+      "risk_factors": {
+        "virustotal": {
+          "value": 0.0,
+          "available": true,
+          "applicable": true,
+          "weight": 45,
+          "contribution": 0.0
+        },
+        "frequency": {
+          "value": 0.2,
+          "available": true,
+          "applicable": true,
+          "weight": 25,
+          "contribution": 5.0
+        },
+        "indicator": {
+          "value": 0.2,
+          "available": true,
+          "applicable": true,
+          "weight": 30,
+          "contribution": 6.0
+        }
+      },
+      "risk_is_lower_bound": false,
+      "missing_factors": [],
+      "response": [
+        "log"
+      ]
+    },
+    {
+      "id": "T004",
+      "ip": "203.0.113.20",
+      "correlation_key": "ip",
+      "sources": [
+        "suricata",
+        "virustotal"
+      ],
+      "signals": [
+        "suricata_alert",
+        "ip_reputation"
+      ],
+      "first_seen": "2026-12-16T07:01:00Z",
+      "last_seen": "2026-12-16T07:01:10Z",
+      "event_count": 2,
+      "log_evidence": {
+        "ip": "203.0.113.20",
+        "event_count": 2,
+        "first_seen": "2026-12-16T07:01:00Z",
+        "last_seen": "2026-12-16T07:01:10Z",
+        "frequency_peak": {
+          "count": 2,
+          "lines": [
+            11,
+            21
+          ],
+          "start": "2026-12-16T07:01:00Z",
+          "end": "2026-12-16T07:01:10Z"
+        },
+        "dns_peak": {
+          "count": 0,
+          "lines": [],
+          "start": null,
+          "end": null
+        },
+        "dns_queries_total": 0,
+        "alert_severity": 2,
+        "alert_count": 2,
+        "signatures": [
+          "DEMO Suspicious outbound HTTP"
+        ],
+        "log_lines": [
+          11,
+          21
+        ]
+      },
+      "api_evidence": {
+        "ip": "203.0.113.20",
+        "status": "ok",
+        "http_status": 200,
+        "malicious": 0,
+        "suspicious": 4,
+        "checked_at": "2026-12-16T07:35:26.666857Z",
+        "last_analysis_date": 1797400800
+      },
+      "risk_score": 32.0,
+      "risk_level": "средний",
+      "risk_level_key": "medium",
+      "risk_factors": {
+        "virustotal": {
+          "value": 0.2,
+          "available": true,
+          "applicable": true,
+          "weight": 45,
+          "contribution": 9.0
+        },
+        "frequency": {
+          "value": 0.2,
+          "available": true,
+          "applicable": true,
+          "weight": 25,
+          "contribution": 5.0
+        },
+        "indicator": {
+          "value": 0.6,
+          "available": true,
+          "applicable": true,
+          "weight": 30,
+          "contribution": 18.0
+        }
+      },
+      "risk_is_lower_bound": false,
+      "missing_factors": [],
+      "response": [
+        "log",
+        "queue_review"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "threat_id": "T001",
+      "ip": "10.0.0.10",
+      "risk_score": 55.0,
+      "risk_level": "высокий",
+      "actions": [
+        "notify_console"
+      ],
+      "executed_on_firewall": false,
+      "block_is_simulated": false
+    },
+    {
+      "threat_id": "T002",
+      "ip": "198.51.100.10",
+      "risk_score": 82.5,
+      "risk_level": "критический",
+      "actions": [
+        "simulate_block",
+        "notify_console"
+      ],
+      "executed_on_firewall": false,
+      "block_is_simulated": true
+    },
+    {
+      "threat_id": "T003",
+      "ip": "198.51.100.88",
+      "risk_score": 11.0,
+      "risk_level": "низкий",
+      "actions": [
+        "log"
+      ],
+      "executed_on_firewall": false,
+      "block_is_simulated": false
+    },
+    {
+      "threat_id": "T004",
+      "ip": "203.0.113.20",
+      "risk_score": 32.0,
+      "risk_level": "средний",
+      "actions": [
+        "log",
+        "queue_review"
+      ],
+      "executed_on_firewall": false,
+      "block_is_simulated": false
+    }
+  ],
+  "notification": {
+    "channel": "telegram",
+    "status": "disabled"
+  },
+  "interpretation": [
+    "Одна угроза соответствует одному IP после корреляции источников.",
+    "Отсутствующее значение фактора записано как null, а не безопасный результат.",
+    "Недоступный фактор не добавляет баллы; risk_is_lower_bound отмечает неполноту.",
+    "Для внутренних IP внешняя репутация не применима; учитываются два лог-фактора.",
+    "Risk score — учебная формула, а не CVSS и не вероятность атаки.",
+    "Признаки требуют проверки аналитиком. Реальных блокировок не выполнялось."
+  ]
+}
