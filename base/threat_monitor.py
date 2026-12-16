@@ -101,7 +101,7 @@ def observed_ip(event: Dict[str, Any]) -> str:
     return event["src_ip"]
 
 
-def load_eve(path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+def load_eve(path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]: \\
     """Read JSON Lines; record malformed rows without showing raw log data."""
     events = []
     errors = []
@@ -109,8 +109,10 @@ def load_eve(path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     ignored = 0
     with path.open(encoding="utf-8-sig") as handle:
         for line_number, line in enumerate(handle, 1):
+            
             if not line.strip():
                 continue
+                
             total += 1
             try:
                 item = json.loads(line)
@@ -135,18 +137,22 @@ def load_eve(path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
                         raise ValueError("alert.severity должен быть 1, 2 или 3")
                     event["alert_severity"] = severity
                     event["signature"] = str(alert.get("signature", "Unknown alert"))
+                    
                 if event["event_type"] == "dns":
                     dns = item.get("dns")
+                    
                     if not isinstance(dns, dict):
                         raise ValueError("нет объекта dns")
                     event["dns_type"] = dns.get("type", "unknown")
                     names = dns.get("queries", [])
+                    
                     if not isinstance(names, list):
                         raise ValueError("dns.queries должен быть массивом")
                     event["dns_names"] = [
                         str(query["rrname"]) for query in names
                         if isinstance(query, dict) and "rrname" in query
                     ]
+                    
                     if "rrname" in dns:
                         event["dns_names"].append(str(dns["rrname"]))
                 events.append(event)
