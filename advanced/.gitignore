@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.advanced.example
+config.json
+config_advanced.json
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.key
+*.pem
+monitor_advanced.log
+local_logs/
+live_results/
+.idea/
+.vscode/
+
+# Keep config_advanced.example.json, the example reports, PNGs and tests in Git.

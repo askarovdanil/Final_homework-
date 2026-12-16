@@ -1,0 +1,46 @@
+{
+  "mode": "demo",
+  "log_path": "eve_advanced.json",
+  "demo_api_fixture": "virustotal_demo_advanced.json",
+  "output_dir": ".",
+  "log_file": "monitor_advanced.log",
+  "env_file": ".env.advanced",
+  "report_format": "both",
+  "log_level": "INFO",
+  "dns_threshold": 10,
+  "window_seconds": 60,
+  "vt_threshold": 3,
+  "api_limit": 4,
+  "api_request_interval_seconds": 16.0,
+  "api_timeout_seconds": 10.0,
+  "virustotal_base_url": "https://www.virustotal.com/api/v3",
+  "api_ips": [
+    "192.0.2.53",
+    "198.51.100.10",
+    "198.51.100.88",
+    "203.0.113.20"
+  ],
+  "telegram_enabled": false,
+  "telegram_max_lines": 20,
+  "risk": {
+    "weights": {
+      "virustotal": 45,
+      "frequency": 25,
+      "indicator": 30
+    },
+    "vt_normalization": 10,
+    "suspicious_multiplier": 0.5,
+    "frequency_normalization": 10,
+    "alert_factors": {
+      "1": 1.0,
+      "2": 0.6,
+      "3": 0.2
+    },
+    "dns_indicator_factor": 1.0,
+    "thresholds": {
+      "medium": 25,
+      "high": 50,
+      "critical": 75
+    }
+  }
+}
