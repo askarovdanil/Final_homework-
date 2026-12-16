@@ -1,0 +1,3 @@
+{"ip": "10.0.0.10", "action": "notify_console", "simulated": true, "executed_on_firewall": false, "severity": "high", "finding_ids": ["F001"], "message": "[УВЕДОМЛЕНИЕ] IP 10.0.0.10: 1 срабатываний, риск high"}
+{"ip": "198.51.100.10", "action": "simulate_block", "simulated": true, "executed_on_firewall": false, "severity": "high", "finding_ids": ["F002", "F003"], "message": "[ИМИТАЦИЯ БЛОКИРОВКИ] IP 198.51.100.10: 2 срабатываний, риск high"}
+{"ip": "203.0.113.20", "action": "notify_console", "simulated": true, "executed_on_firewall": false, "severity": "medium", "finding_ids": ["F004", "F005"], "message": "[УВЕДОМЛЕНИЕ] IP 203.0.113.20: 2 срабатываний, риск medium"}
