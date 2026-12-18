@@ -40,7 +40,7 @@ Vulners и CVSS для этого сценария не нужны.
 
 | Режим | Suricata | VirusTotal |
 | --- | --- | --- |
-| `demo` | Синтетический `eve.advanced.json`, 39 событий | Временный локальный HTTP-сервер с придуманными ответами из `virustotal_demo_advanced.json` |
+| `demo` | Синтетический `eve_advanced.json`, 39 событий | Временный локальный HTTP-сервер с придуманными ответами из `virustotal_demo_advanced.json` |
 | `live` | Указанный пользователем EVE JSON | Настоящий HTTPS API v3 с личным `VT_API_KEY` |
 
 В демонстрации запросы через `requests` реально выполняются, но только к
@@ -141,7 +141,7 @@ alert, DNS-запросы и flow, отнесенные к IP; DNS-ответы 
 Никакие правила межсетевого экрана не изменяются. В отчете для каждой
 угрозы сохранены `risk_score`, `risk_level`, `risk_level_key`, `risk_factors`,
 `sources`, `signals`, `response` и доказательства из логов/API. CSV содержит
-балл, уровень и факторы. Дополнительный график — **`risk_levels.png`**.
+балл, уровень и факторы. Дополнительный график — **`risk_levels_advanced.png`**.
 
 ### Блок Б. Надежность и качество кода
 
@@ -149,10 +149,10 @@ alert, DNS-запросы и flow, отнесенные к IP; DNS-ответы 
 
 | Требование | Реализация |
 | --- | --- |
-| Ключи и настройки вне кода | Ключи в `.env`; настройки в `config.json`; в репозитории только безопасные примеры |
+| Ключи и настройки вне кода | Ключи в `.env.advanced`; настройки в `config_advanced.json`; в репозитории только безопасные примеры |
 | CLI через argparse | `--config`, `--mode`, `--log`, `--output`, `--format`, пороги, лимит запросов, таймаут |
 | Продолжение при ошибках | Обрабатываются отсутствующий/поврежденный лог, таймаут, сеть, HTTP 401/403/404/429, некорректный JSON API |
-| Журналирование | Стандартный `logging`, UTF-8 `monitor.log`, UTC-время и уровни сообщений |
+| Журналирование | Стандартный `logging`, UTF-8 `monitor_advanced.log`, UTC-время и уровни сообщений |
 | Автотесты | `test_threat_monitor_advanced.py`, 47 тестов unittest, все прошли при подготовке |
 
 Поврежденные строки лога пропускаются, остальные анализируются. Если лог
@@ -227,7 +227,7 @@ python -m unittest -v
 #### Настоящий API
 
 Получите свой ключ [VirusTotal](https://www.virustotal.com/), сохраните его
-в локальном `.env`, поместите реальный EVE JSON в `local_logs/eve.json`:
+в локальном `.env.advanced`, поместите реальный EVE JSON в `local_logs/eve.json`:
 
 ```bash
 python threat_monitor_advanced.py --mode live --log local_logs/eve.json --output live_results
@@ -301,8 +301,8 @@ Telegram включается только явно через `--telegram` ил
 | `demo_api_advanced.py` | Временная локальная модель VirusTotal HTTP API |
 | `test_threat_monitor_advanced.py` | Автотесты анализа, риска, конфигурации, HTTP и отказов источников |
 | `requirements_advanced.txt` | requests, pandas, matplotlib |
-| `config.example_advanced.json` | Безопасный пример всех рабочих настроек |
-| `.env.advanced.example` | Пустой пример реквизитов; реальные значения только в локальном `.env` |
+| `config_advanced.example.json` | Безопасный пример всех рабочих настроек |
+| `.env.advanced.example` | Пустой пример реквизитов; реальные значения только в локальном `.env.advanced` |
 | `.gitignore` | Исключение ключей и локальных рабочих файлов |
 | `eve_advanced.json` | Синтетический EVE JSON Lines |
 | `virustotal_demo_advanced.json` | Придуманные ответы API |
@@ -314,7 +314,7 @@ Telegram включается только явно через `--telegram` ил
 | `example_run_advanced.log` | Копия журнала успешного учебного запуска |
 | `README.md` | Описание, блоки А/Б, формула и команды |
 
-Текущий `monitor.log` создается при запуске и исключен из Git. В отчете
+Текущий `monitor_advanced.log` создается при запуске и исключен из Git. В отчете
 сохраняются SHA-256 исходного лога и номера строк доказательств. Время
 нормализовано к UTC. Изменение `generated_at` между запусками нормально;
 значения риска на учебном наборе воспроизводимы.
@@ -340,8 +340,8 @@ matplotlib 3.10.8. Исходники проверены по грамматик
 У каждой версии свои данные, отчеты и графики.
 
 1. Загрузите папки `base` и `Задание повышенной сложности` и общий README в тот же репозиторий GitHub.
-2. В `Задание повышенной сложности` включите тесты, `config.example.json`, `.env.example` и `.gitignore`.
-   Свои локальные `.env` и `config.json` в репозиторий не добавляйте.
+2. В `Задание повышенной сложности` включите тесты, `config_advanced.example.json`, `.env.advancedexample` и `.gitignore`.
+   Свои локальные `.env.advanced` и `config_advanced.json` в репозиторий не добавляйте.
 3. Для повторного запуска расширенной версии перейдите в `Задание повышенной сложности`:
 
 ```bash
