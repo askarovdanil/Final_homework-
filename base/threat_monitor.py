@@ -114,7 +114,6 @@ def observed_ip(event: Dict[str, Any]) -> str:
         return event["dest_ip"]
     return event["src_ip"]
 
-
 def load_eve(path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Прочитать EVE JSON Lines и вернуть события с метаданными."""
     events = []
@@ -134,7 +133,8 @@ def load_eve(path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
                 if item.get("event_type") not in {"alert", "dns", "flow"}:
                     ignored += 1
                     continue
-                # Номер строки позволяет связать срабатывание с исходным журналом
+                # Номер строки позволяет связать срабатывание 
+                # с исходным журналом
                 event = {
                     "timestamp": parse_timestamp(item["timestamp"]),
                     "src_ip": str(ipaddress.ip_address(item["src_ip"])),
@@ -173,7 +173,6 @@ def load_eve(path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
                 events.append(event)
             except (ValueError, KeyError, TypeError) as error:
                 # Счетчик учитывает все ошибки, а примеров в отчете не более 20
-                
                 errors.append(
                     {"line": line_number, "reason": type(error).__name__}
                 )
@@ -326,7 +325,8 @@ class VirusTotalClient:
             remaining = self.interval - (time.monotonic() - self.last_request)
             if remaining > 0:
                 time.sleep(remaining)
-        # Монотонные часы защищают интервал запросов от перевода системных часов
+        # Монотонные часы защищают интервал запросов от перевода 
+        # системных часов
         self.last_request = time.monotonic()
         try:
             response = self.session.get(
@@ -411,7 +411,8 @@ def collect_api(events, client, config, mode, demo_ips=None):
                 "http_status": error.status_code,
             }
             results.append(result)
-            # При отказе доступа или исчерпании квоты дальнейший опрос прекращается
+            # При отказе доступа или исчерпании квоты дальнейший 
+            # опрос прекращается
             if error.status_code in (401, 403, 429):
                 unchecked.extend(selected[index + 1:])
                 break
@@ -490,7 +491,6 @@ def analyze_reputation(events, api_results, config):
 def simulate_response(findings: List[Finding]) -> List[Dict[str, Any]]:
     """Сформировать одну реакцию для каждого IP по наибольшему риску.
     Результат выводится в консоль; блокировки только имитируются"""
-    
     # Одна реакция объединяет все срабатывания по одному IP
     groups = {}
     for finding in findings:
@@ -517,14 +517,10 @@ def simulate_response(findings: List[Finding]) -> List[Dict[str, Any]]:
             }
         )
     return actions
-
-
 def telegram_notification(actions, enabled=False, timeout=10.0):
-    
-    """Отправить сводку в Telegram при явном включении уведомлений.
+        """Отправить сводку в Telegram при явном включении уведомлений.
     Без enabled=True функция не обращается к внешнему сервису"""
-    
-    if not enabled:
+        if not enabled:
         return {"channel": "telegram", "status": "disabled"}
     if not actions:
         return {"channel": "telegram", "status": "skipped_no_findings"}
@@ -568,9 +564,7 @@ def telegram_notification(actions, enabled=False, timeout=10.0):
         }
     return {"channel": "telegram", "status": "sent"}
 
-
 def save_chart(findings: List[Finding], path: Path, mode: str):
-    
     """Сохранить топ IP по числу срабатываний в PNG.
     В графике учитываются правила, а не пакеты или оценки
     антивирусов"""
