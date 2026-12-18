@@ -472,10 +472,10 @@ def load_eve(path, logger):
 
 
 def peak_window(records, seconds):
-    
+ 
     """Найти максимальное число событий в замкнутом скользящем окне
     Обе временные границы включаются; исходные записи не изменяются"""
-    
+   
     if not records:
         return {"count": 0, "lines": [], "start": None, "end": None}
     records = sorted(records, key=lambda row: row["timestamp"])
@@ -579,10 +579,10 @@ class VirusTotalClient:
             delay = self.interval - (time.monotonic() - self.last_request)
             if delay > 0:
                 time.sleep(delay)
-                
-        # Монотонные часы защищают интервал запросов от перевода 
+
+        # Монотонные часы защищают интервал запросов от перевода
         # системных часов
-        
+
         self.last_request = time.monotonic()
         try:
             response = self.session.get(
@@ -604,9 +604,9 @@ class VirusTotalClient:
             data = response.json()["data"]
             if data["id"] != ip or data["type"] != "ip_address":
                 raise ValueError("unexpected object")
-                
+
             # Отсутствие статистики считается ошибкой, а не нулевым риском
-            
+
             stats = data["attributes"]["last_analysis_stats"]
             if not isinstance(stats, dict):
                 raise ValueError("invalid stats")
@@ -631,7 +631,7 @@ class VirusTotalClient:
 
 
 def query_ips(client, candidates, config, metadata, logger):
-    
+
     """Опросить адреса с учетом лимита и прекращения запросов при 429"""
 
     selected = candidates[: config["api_limit"]]
@@ -650,10 +650,10 @@ def query_ips(client, candidates, config, metadata, logger):
                 }
             )
             logger.warning("VirusTotal: IP %s; %s", ip, error)
-            
-            # Повторный опрос после отказа доступа или 429 только 
+
+            # Повторный опрос после отказа доступа или 429 только
             # расходует квоту
-            
+
             if error.status_code in (401, 403, 429):
                 metadata["unchecked_ips"].extend(selected[index + 1:])
                 break
@@ -676,7 +676,7 @@ def collect_api(events, config, secrets, logger):
     """Объединить IP журналов и конфигурации для запроса репутации"""
 
     all_ips = {str(ipaddress.ip_address(ip)) for ip in config["api_ips"]}
-    
+
     # IP из конфигурации позволяют работать с API даже без файла журналов
     all_ips.update(
         event[key] for event in events for key in ("src_ip", "dest_ip")
@@ -728,9 +728,9 @@ def collect_api(events, config, secrets, logger):
         logger.warning("Нет публичных IP для настоящего API")
         metadata["issues"].append("no_candidate_ips")
         return [], metadata
-        
+
     # При отсутствии ключа анализ логов продолжается независимо от API
-    
+
     key = secrets.get("VT_API_KEY", "")
     if not key:
         logger.error("Не задан VT_API_KEY; продолжается анализ логов")
@@ -747,7 +747,7 @@ def collect_api(events, config, secrets, logger):
 
 
 def classify_risk(score, thresholds):
-    
+
     """Определить уровень по границам, начиная с критического"""
 
     for name in ("critical", "high", "medium"):
@@ -757,11 +757,11 @@ def classify_risk(score, thresholds):
 
 
 def calculate_risk(log_summary, reputation, config, ip):
-    
+
     """Рассчитать взвешенную оценку по доступным факторам.
     Недоступные значения сохраняются как None. Пропущенные применимые
     факторы отмечают оценку как нижнюю границу известного риска"""
-    
+
     model = config["risk"]
     vt_ok = reputation is not None and reputation["status"] == "ok"
     vt_applicable = not internal_ip(ip)
@@ -831,11 +831,11 @@ def calculate_risk(log_summary, reputation, config, ip):
 
 
 def correlate_threats(log_summaries, api_results, config):
-    
+
     """Объединить свидетельства в одну угрозу для канонического IP"""
-    
+
     # Общий ключ IP связывает события журнала и ответ о репутации
-    
+
     reputation_map = {row["ip"]: row for row in api_results}
     threats = []
     for ip in sorted(set(log_summaries) | set(reputation_map)):
@@ -852,9 +852,9 @@ def correlate_threats(log_summaries, api_results, config):
             reputation["malicious"], reputation["suspicious"]
         ) >= (config["vt_threshold"]):
             signals.append("ip_reputation")
-            
+
         # Сам факт соединения без признаков угрозы не создает запись риска
-        
+
         if not signals:
             continue
         sources = (["suricata"] if local else []) + (
@@ -878,7 +878,7 @@ def correlate_threats(log_summaries, api_results, config):
 
 
 def respond(threats, logger):
-    
+
     """Выбрать реакцию: журнал, проверку, уведомление или блокировку.
     Блокировка имитируется, а низкий риск попадает только в журнал"""
 
@@ -895,9 +895,9 @@ def respond(threats, logger):
         elif level == "high":
             decisions = ["notify_console"]
             logger.warning("УВЕДОМЛЕНИЕ: %s", text)
-            
+
         # Средний уровень направляется аналитику, а низкий остается в журнале
-        
+
         elif level == "medium":
             decisions = ["log", "queue_review"]
             logger.info("НА РУЧНУЮ ПРОВЕРКУ: %s", text)
@@ -920,14 +920,14 @@ def respond(threats, logger):
 
 
 def notify_telegram(threats, config, secrets, logger):
-    
+
     """Отправить одну сводку для высоких и критических рисков"""
 
     if not config["telegram_enabled"]:
         return {"channel": "telegram", "status": "disabled"}
-        
+
     # Во внешнюю сводку включаются только высокие и критические риски
-    
+
     selected = [
         row for row in threats if row["risk_level_key"] in {"critical", "high"}
     ]
@@ -981,7 +981,7 @@ def notify_telegram(threats, config, secrets, logger):
 
 
 def create_charts(threats, output, mode, run_status):
-    
+
     """Сохранить топ IP и распределение числа угроз по уровням риска"""
 
     plt.rcParams["font.family"] = "DejaVu Sans"
@@ -1041,7 +1041,7 @@ def create_charts(threats, output, mode, run_status):
     plt.close(fig)
 
     # После корреляции один IP соответствует одной угрозе на диаграмме
-    
+
     counts = Counter(row["risk_level_key"] for row in threats)
     keys = list(LEVEL_NAMES)
     fig, axis = plt.subplots(figsize=(9, 5.5))
@@ -1218,9 +1218,9 @@ def main(argv=None):
         )
         return 0 if report["run_status"] == "complete" else 1
     except (OSError, ValueError) as error:
-        
+
         # Cбои источников обработаны выше; здесь ошибки настроек или записи
-        
+
         if logger:
             logger.error(
                 "Ошибка конфигурации или записи результатов: %s",
