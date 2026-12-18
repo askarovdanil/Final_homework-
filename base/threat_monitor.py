@@ -1,8 +1,7 @@
 """Мониторинг угроз по журналу Suricata и репутации IP.
 
 Пример запуска: python threat_monitor.py --mode demo.
-Учебный режим использует локальную HTTP-модель VirusTotal.
-"""
+Учебный режим использует локальную HTTP-модель VirusTotal"""
 
 import argparse
 import hashlib
@@ -19,7 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import matplotlib
 
-#Выбор Agg до импорта pyplot позволяет сохранять PNG без GUI.
+# Выбор Agg до импорта pyplot позволяет сохранять PNG без GUI
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.ticker import MaxNLocator  # noqa: E402
@@ -39,7 +38,7 @@ RISK_ORDER = {"low": 1, "medium": 2, "high": 3}
 
 @dataclass
 class Config:
-    """Параметры анализа и ограничения запросов к API."""
+    """Параметры анализа и ограничения запросов к API"""
 
     dns_threshold: int = 10
     dns_window_seconds: int = 60
@@ -51,7 +50,7 @@ class Config:
 
 @dataclass
 class Finding:
-    """Одно срабатывание с IP, временем и доказательствами из журнала."""
+    """Одно срабатывание с IP, временем и доказательствами из журнала"""
 
     id: str
     source: str
@@ -66,7 +65,7 @@ class Finding:
 
 
 class ApiError(Exception):
-    """Ошибка API с сообщением без ключей и заголовков запроса."""
+    """Ошибка API с сообщением без ключей и заголовков запроса"""
 
     def __init__(self, message, code="api_error", status_code=None):
         super().__init__(message)
@@ -75,22 +74,20 @@ class ApiError(Exception):
 
 
 def utc_text(value: datetime) -> str:
-    """Вернуть время в UTC в формате ISO 8601 с суффиксом Z."""
+    """Вернуть время в UTC в формате ISO 8601 с суффиксом Z"""
 
     return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def parse_timestamp(value: str) -> datetime:
     """Привести время EVE с явным часовым поясом к UTC.
-
-    Поддерживаются суффикс Z и смещения +0300 или +03:00.
-    """
+    Поддерживаются суффикс Z и смещения +0300 или +03:00"""
     if not isinstance(value, str):
         raise ValueError("timestamp должен быть строкой")
     text = value.strip()
     if text.endswith("Z"):
         text = text[:-1] + "+00:00"
-    # Формат +0300 приводится к +03:00 для совместимости с Python 3.8.
+    # Формат +0300 приводится к +03:00 для совместимости с Python 3.8
     if len(text) >= 5 and text[-5] in "+-" and text[-4:].isdigit():
         text = text[:-2] + ":" + text[-2:]
     result = datetime.fromisoformat(text)
@@ -100,7 +97,7 @@ def parse_timestamp(value: str) -> datetime:
 
 
 def internal_ip(value: str) -> bool:
-    """Проверить принадлежность IP частной сети RFC 1918 или IPv6 ULA."""
+    """Проверить принадлежность IP частной сети RFC 1918 или IPv6 ULA"""
 
     address = ipaddress.ip_address(value)
     return any(
@@ -111,9 +108,8 @@ def internal_ip(value: str) -> bool:
 
 def observed_ip(event: Dict[str, Any]) -> str:
     """Выбрать внешний адрес для исходящего alert.
-
-    При исходящем соединении индикатором служит внешний получатель.
-    """
+    При исходящем соединении индикатором служит внешний получатель"""
+    
     if internal_ip(event["src_ip"]) and not internal_ip(event["dest_ip"]):
         return event["dest_ip"]
     return event["src_ip"]
@@ -125,7 +121,7 @@ def load_eve(path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     errors = []
     total = 0
     ignored = 0
-    # Поддерживаем BOM, который часто добавляют редакторы Windows.
+    # Поддерживаем BOM, который часто добавляют редакторы Windows
     with path.open(encoding="utf-8-sig") as handle:
         for line_number, line in enumerate(handle, 1):
             if not line.strip():
@@ -138,8 +134,7 @@ def load_eve(path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
                 if item.get("event_type") not in {"alert", "dns", "flow"}:
                     ignored += 1
                     continue
-                # Номер строки позволяет связать срабатывание с исходным
-                # журналом.
+                # Номер строки позволяет связать срабатывание с исходным журналом
                 event = {
                     "timestamp": parse_timestamp(item["timestamp"]),
                     "src_ip": str(ipaddress.ip_address(item["src_ip"])),
@@ -177,8 +172,8 @@ def load_eve(path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
                         event["dns_names"].append(str(dns["rrname"]))
                 events.append(event)
             except (ValueError, KeyError, TypeError) as error:
-                # Счетчик учитывает все ошибки, а примеров в отчете не
-                # более 20.
+                # Счетчик учитывает все ошибки, а примеров в отчете не более 20
+                
                 errors.append(
                     {"line": line_number, "reason": type(error).__name__}
                 )
@@ -205,7 +200,7 @@ def analyze_suricata(
     events: List[Dict[str, Any]], config: Config
 ) -> List[Finding]:
     """Сгруппировать alert и обнаружить всплески DNS-запросов.
-    Пик запросов рассчитывается отдельно для каждого клиента."""
+    Пик запросов рассчитывается отдельно для каждого клиента"""
 
     findings = []
     alerts = [
@@ -238,7 +233,7 @@ def analyze_suricata(
                 )
             )
 
-    # Ответы DNS не должны увеличивать частоту запросов клиента.
+    # Ответы DNS не должны увеличивать частоту запросов клиента
     queries = [
         e
         for e in events
@@ -247,7 +242,7 @@ def analyze_suricata(
     if not queries:
         return findings
     frame = pd.DataFrame(queries).sort_values("timestamp", kind="mergesort")
-    # Запросы разных клиентов анализируются в отдельных временных окнах.
+    # Запросы разных клиентов анализируются в отдельных временных окнах
     for ip, group in frame.groupby("src_ip", sort=True):
         records = group.to_dict("records")
         left = 0
@@ -257,8 +252,7 @@ def analyze_suricata(
                 record["timestamp"] - records[left]["timestamp"]
             ).total_seconds() > (config.dns_window_seconds):
                 left += 1
-            # Сравнение выше строгое: событие ровно на границе окна
-            # сохраняется.
+            # Сравнение выше строгое: событие ровно на границе окна сохраняется
             count = right - left + 1
             if count > peak:
                 best_start, best_end, peak = left, right, count
@@ -295,7 +289,7 @@ def analyze_suricata(
 
 
 class VirusTotalClient:
-    """HTTP-клиент для настоящего сервиса и локальной модели API."""
+    """HTTP-клиент для настоящего сервиса и локальной модели API"""
 
     def __init__(
         self,
@@ -311,7 +305,7 @@ class VirusTotalClient:
         self.last_request = None
         self.session = requests.Session()
         if local_demo:
-            # Локальный сервер не должен зависеть от системного прокси.
+            # Локальный сервер не должен зависеть от системного прокси
             self.session.trust_env = False
         if api_key:
             self.session.headers["x-apikey"] = api_key
@@ -325,17 +319,14 @@ class VirusTotalClient:
 
     def lookup(self, ip: str) -> Dict[str, Any]:
         """Получить и проверить статистику репутации IP.
-
-        Ошибки сети, HTTP и схемы ответа преобразуются в ApiError.
-        """
+        Ошибки сети, HTTP и схемы ответа преобразуются в ApiError"""
 
         ip = str(ipaddress.ip_address(ip))
         if self.last_request is not None:
             remaining = self.interval - (time.monotonic() - self.last_request)
             if remaining > 0:
                 time.sleep(remaining)
-        # Монотонные часы защищают интервал запросов от перевода
-        # системных часов.
+        # Монотонные часы защищают интервал запросов от перевода системных часов
         self.last_request = time.monotonic()
         try:
             response = self.session.get(
@@ -364,8 +355,7 @@ class VirusTotalClient:
             data = payload["data"]
             if data["type"] != "ip_address" or data["id"] != ip:
                 raise ValueError("unexpected object")
-            # Отсутствие статистики считается ошибкой, а не нулевым
-            # риском.
+            # Отсутствие статистики считается ошибкой, а не нулевым риском
             stats = data["attributes"]["last_analysis_stats"]
             if not isinstance(stats, dict):
                 raise ValueError("missing stats")
@@ -393,7 +383,7 @@ class VirusTotalClient:
 def collect_api(events, client, config, mode, demo_ips=None):
     """Опросить уникальные адреса и явно указать непроверенные IP."""
 
-    # Повторяющийся IP проверяется один раз, чтобы экономить квоту API.
+    # Повторяющийся IP проверяется один раз, чтобы экономить квоту API
     all_ips = sorted(
         {e[field] for e in events for field in ("src_ip", "dest_ip")}
     )
@@ -406,8 +396,7 @@ def collect_api(events, client, config, mode, demo_ips=None):
             if ipaddress.ip_address(ip).is_global
             and not ipaddress.ip_address(ip).is_multicast
         ]
-    # Ограничение числа запросов не должно скрывать непроверенные
-    # адреса.
+    # Ограничение числа запросов не должно скрывать непроверенные адреса
     selected = candidates[: config.api_limit]
     unchecked = candidates[config.api_limit:]
     results = []
@@ -422,8 +411,7 @@ def collect_api(events, client, config, mode, demo_ips=None):
                 "http_status": error.status_code,
             }
             results.append(result)
-            # При отказе доступа или исчерпании квоты дальнейший опрос
-            # прекращается.
+            # При отказе доступа или исчерпании квоты дальнейший опрос прекращается
             if error.status_code in (401, 403, 429):
                 unchecked.extend(selected[index + 1:])
                 break
@@ -456,12 +444,12 @@ def collect_api(events, client, config, mode, demo_ips=None):
 
 
 def analyze_reputation(events, api_results, config):
-    """Связать оценки API с IP из журнала и применить порог."""
+    """Связать оценки API с IP из журнала и применить порог"""
 
     findings = []
     for result in api_results:
         if result["status"] != "ok":
-            # Недоступная репутация не считается безопасной.
+            # Недоступная репутация не считается безопасной
             continue
         malicious = result["malicious"]
         suspicious = result["suspicious"]
@@ -501,10 +489,9 @@ def analyze_reputation(events, api_results, config):
 
 def simulate_response(findings: List[Finding]) -> List[Dict[str, Any]]:
     """Сформировать одну реакцию для каждого IP по наибольшему риску.
-
-    Результат выводится в консоль; блокировки только имитируются.
-    """
-    # Одна реакция объединяет все срабатывания по одному IP.
+    Результат выводится в консоль; блокировки только имитируются"""
+    
+    # Одна реакция объединяет все срабатывания по одному IP
     groups = {}
     for finding in findings:
         groups.setdefault(finding.ip, []).append(finding)
@@ -533,10 +520,10 @@ def simulate_response(findings: List[Finding]) -> List[Dict[str, Any]]:
 
 
 def telegram_notification(actions, enabled=False, timeout=10.0):
+    
     """Отправить сводку в Telegram при явном включении уведомлений.
-
-    Без enabled=True функция не обращается к внешнему сервису.
-    """
+    Без enabled=True функция не обращается к внешнему сервису"""
+    
     if not enabled:
         return {"channel": "telegram", "status": "disabled"}
     if not actions:
@@ -549,7 +536,7 @@ def telegram_notification(actions, enabled=False, timeout=10.0):
             "status": "error",
             "reason": "Задайте TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID",
         }
-    # Ограничиваем сводку, чтобы уложиться в лимит длины сообщения.
+    # Ограничиваем сводку, чтобы уложиться в лимит длины сообщения
     lines = ["Мониторинг ИБ. Реакции на угрозы имитированы."]
     lines.extend(action["message"] for action in actions[:20])
     if len(actions) > 20:
@@ -572,8 +559,8 @@ def telegram_notification(actions, enabled=False, timeout=10.0):
                 "reason": "Telegram не подтвердил отправку сообщения",
             }
     except (requests.RequestException, ValueError, AttributeError):
-        # Текст исключения может содержать URL с токеном; не раскрываем
-        # его.
+        
+        # Текст исключения может содержать URL с токеном; не раскрываем его
         return {
             "channel": "telegram",
             "status": "error",
@@ -583,11 +570,11 @@ def telegram_notification(actions, enabled=False, timeout=10.0):
 
 
 def save_chart(findings: List[Finding], path: Path, mode: str):
+    
     """Сохранить топ IP по числу срабатываний в PNG.
-
     В графике учитываются правила, а не пакеты или оценки
-    антивирусов.
-    """
+    антивирусов"""
+    
     plt.rcParams["font.family"] = "DejaVu Sans"
     fig, axis = plt.subplots(figsize=(10, 5.5))
     if findings:
@@ -637,7 +624,7 @@ def save_chart(findings: List[Finding], path: Path, mode: str):
     axis.set_axisbelow(True)
     axis.grid(axis="x", alpha=0.2)
     caption = (
-        "Демонстрация: синтетические логи и локальная имитация API."
+        "Демонстрация: синтетические логи и локальная имитация API"
         if mode == "demo"
         else "Репутация получена через VirusTotal API."
     )
@@ -650,7 +637,7 @@ def save_chart(findings: List[Finding], path: Path, mode: str):
 def write_results(
     events, findings, actions, sources, config, output, mode, notification=None
 ):
-    """Сохранить отчеты, реакции и график в выбранной папке."""
+    """Сохранить отчеты, реакции и график в выбранной папке"""
 
     output.mkdir(parents=True, exist_ok=True)
     rows = [asdict(finding) for finding in findings]
@@ -673,8 +660,7 @@ def write_results(
         "channel": "telegram",
         "status": "disabled",
     }
-    # Статус запуска учитывает доступность источников и результат
-    # уведомления.
+    # Статус запуска учитывает доступность источников и результат уведомления
     complete = (
         all(s["status"] == "ok" for s in sources)
         and notification["status"] != "error"
@@ -719,13 +705,13 @@ def write_results(
             report, handle, ensure_ascii=False, indent=2, allow_nan=False
         )
         handle.write("\n")
-    # Явные столбцы сохраняют корректный CSV даже при пустом результате.
+    # Явные столбцы сохраняют корректный CSV даже при пустом результате
     columns = list(Finding.__dataclass_fields__)
     csv_rows = [
         dict(row, details=json.dumps(row["details"], ensure_ascii=False))
         for row in rows
     ]
-    # BOM помогает Excel распознать кириллицу в CSV.
+    # BOM помогает Excel распознать кириллицу в CSV
     pd.DataFrame(csv_rows, columns=columns).to_csv(
         output / "findings.csv", index=False, encoding="utf-8-sig"
     )
@@ -737,7 +723,7 @@ def write_results(
 
 
 def positive_int(value):
-    """Проверить положительное целое значение аргумента CLI."""
+    """Проверить положительное целое значение аргумента CLI"""
 
     number = int(value)
     if number <= 0:
@@ -746,7 +732,7 @@ def positive_int(value):
 
 
 def positive_float(value):
-    """Проверить конечное положительное число для CLI."""
+    """Проверить конечное положительное число для CLI"""
 
     number = float(value)
     if not 0 < number < float("inf"):
@@ -757,7 +743,7 @@ def positive_float(value):
 
 
 def build_parser():
-    """Описать параметры консольного запуска."""
+    """Описать параметры консольного запуска"""
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("demo", "live"), default="demo")
@@ -783,7 +769,7 @@ def build_parser():
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Выполнить сбор, анализ, реакцию и сохранение результатов."""
+    """Выполнить сбор, анализ, реакцию и сохранение результатов"""
 
     args = build_parser().parse_args(argv)
     config = Config(
@@ -810,7 +796,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 demo_ips = set(json.load(handle)["responses"])
             print(
                 "DEMO: учебные логи; HTTP-запросы "
-                "к локальной имитации VirusTotal."
+                "к локальной имитации VirusTotal"
             )
             with demo_api(fixture) as base_url:
                 with VirusTotalClient(
@@ -822,7 +808,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             print(
                 "LIVE: реальные запросы VirusTotal; "
-                "реакция остается имитацией."
+                "реакция остается имитацией"
             )
             with VirusTotalClient(
                 VT_BASE_URL, key, config.request_interval, config.timeout
