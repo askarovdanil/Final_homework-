@@ -109,10 +109,11 @@ def internal_ip(value: str) -> bool:
 def observed_ip(event: Dict[str, Any]) -> str:
     """Выбрать внешний адрес для исходящего alert.
     При исходящем соединении индикатором служит внешний получатель"""
-    
+
     if internal_ip(event["src_ip"]) and not internal_ip(event["dest_ip"]):
         return event["dest_ip"]
     return event["src_ip"]
+
 
 def load_eve(path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Прочитать EVE JSON Lines и вернуть события с метаданными."""
@@ -133,7 +134,7 @@ def load_eve(path: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
                 if item.get("event_type") not in {"alert", "dns", "flow"}:
                     ignored += 1
                     continue
-                # Номер строки позволяет связать срабатывание 
+                # Номер строки позволяет связать срабатывание
                 # с исходным журналом
                 event = {
                     "timestamp": parse_timestamp(item["timestamp"]),
@@ -325,7 +326,7 @@ class VirusTotalClient:
             remaining = self.interval - (time.monotonic() - self.last_request)
             if remaining > 0:
                 time.sleep(remaining)
-        # Монотонные часы защищают интервал запросов от перевода 
+        # Монотонные часы защищают интервал запросов от перевода
         # системных часов
         self.last_request = time.monotonic()
         try:
@@ -411,7 +412,7 @@ def collect_api(events, client, config, mode, demo_ips=None):
                 "http_status": error.status_code,
             }
             results.append(result)
-            # При отказе доступа или исчерпании квоты дальнейший 
+            # При отказе доступа или исчерпании квоты дальнейший
             # опрос прекращается
             if error.status_code in (401, 403, 429):
                 unchecked.extend(selected[index + 1:])
@@ -517,10 +518,12 @@ def simulate_response(findings: List[Finding]) -> List[Dict[str, Any]]:
             }
         )
     return actions
+
+
 def telegram_notification(actions, enabled=False, timeout=10.0):
-        """Отправить сводку в Telegram при включенных уведомлениях"""
-        if not enabled:
-            return {"channel": "telegram", "status": "disabled"}
+    """Отправить сводку в Telegram при включённых уведомлениях."""
+    if not enabled:
+        return {"channel": "telegram", "status": "disabled"}
     if not actions:
         return {"channel": "telegram", "status": "skipped_no_findings"}
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -554,7 +557,7 @@ def telegram_notification(actions, enabled=False, timeout=10.0):
                 "reason": "Telegram не подтвердил отправку сообщения",
             }
     except (requests.RequestException, ValueError, AttributeError):
-        
+
         # Текст исключения может содержать URL с токеном; не раскрываем его
         return {
             "channel": "telegram",
@@ -563,11 +566,12 @@ def telegram_notification(actions, enabled=False, timeout=10.0):
         }
     return {"channel": "telegram", "status": "sent"}
 
+
 def save_chart(findings: List[Finding], path: Path, mode: str):
     """Сохранить топ IP по числу срабатываний в PNG.
     В графике учитываются правила, а не пакеты или оценки
     антивирусов"""
-    
+
     plt.rcParams["font.family"] = "DejaVu Sans"
     fig, axis = plt.subplots(figsize=(10, 5.5))
     if findings:
