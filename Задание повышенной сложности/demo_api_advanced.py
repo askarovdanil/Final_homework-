@@ -58,7 +58,7 @@ def demo_api(fixture_path: Path) -> Iterator[str]:
             try:
                 self.wfile.write(body)
             except (BrokenPipeError, ConnectionResetError):
-                #Клиент мог закрыть соединение после истечения таймаута
+                # Клиент мог закрыть соединение после истечения таймаута
                 return
 
         def log_message(self, format_string, *args):
@@ -66,16 +66,16 @@ def demo_api(fixture_path: Path) -> Iterator[str]:
 
             return
 
-    #Порт 0 позволяет ОС выбрать свободный локальный порт
+    # Порт 0 позволяет ОС выбрать свободный локальный порт
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     server.daemon_threads = True
     worker = threading.Thread(target=server.serve_forever, daemon=True)
-    #Отдельный поток обслуживает HTTP во время анализа данных
+    # Отдельный поток обслуживает HTTP во время анализа данных
     worker.start()
     try:
         yield "http://127.0.0.1:{}/api/v3".format(server.server_port)
     finally:
-        #Контекстный менеджер освобождает сокет и после ошибок анализа
+        # Контекстный менеджер освобождает сокет и после ошибок анализа
         server.shutdown()
         server.server_close()
         worker.join(timeout=2)
