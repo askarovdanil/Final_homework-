@@ -26,7 +26,7 @@ from matplotlib.ticker import MaxNLocator  # noqa: E402
 import pandas as pd  # noqa: E402
 import requests  # noqa: E402
 
-from demo_api_advanced import demo_api  #noqa:E402
+from demo_api_advanced import demo_api  # noqa: E402
 
 BASE_DIR = Path(__file__).resolve().parent
 LEVEL_NAMES = {
@@ -580,7 +580,8 @@ class VirusTotalClient:
             if delay > 0:
                 time.sleep(delay)
                 
-        # Монотонные часы защищают интервал запросов от перевода системных часов
+        # Монотонные часы защищают интервал запросов от перевода 
+        # системных часов
         
         self.last_request = time.monotonic()
         try:
@@ -650,7 +651,8 @@ def query_ips(client, candidates, config, metadata, logger):
             )
             logger.warning("VirusTotal: IP %s; %s", ip, error)
             
-            # Повторный опрос после отказа доступа или 429 только расходует квоту
+            # Повторный опрос после отказа доступа или 429 только 
+            # расходует квоту
             
             if error.status_code in (401, 403, 429):
                 metadata["unchecked_ips"].extend(selected[index + 1:])
@@ -1165,7 +1167,7 @@ def write_report(
             for key in ("sources", "signals", "response", "risk_factors"):
                 row[key] = json.dumps(row[key], ensure_ascii=False)
             rows.append(row)
-        #Фиксированные столбцы делают читаемым даже пустой CSV-отчет
+        # Фиксированные столбцы делают читаемым даже пустой CSV-отчет
         pd.DataFrame(rows, columns=columns).to_csv(
             output / "findings_advanced.csv", index=False, encoding="utf-8-sig"
         )
