@@ -12,8 +12,9 @@
 Откройте терминал в распакованной папке проекта:
 
 ```bash
-python -m pip install -r requirements.txt
-python threat_monitor.py --mode demo
+cd advanced
+python -m pip install -r requirements_advanced.txt
+python threat_monitor_advanced.py --mode demo
 python -m unittest -v
 ```
 
