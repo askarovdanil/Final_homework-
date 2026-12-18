@@ -12,7 +12,7 @@
 Откройте терминал в распакованной папке проекта:
 
 ```bash
-cd advanced
+cd "Задание повышенной сложности"
 python -m pip install -r requirements_advanced.txt
 python threat_monitor_advanced.py --mode demo
 python -m unittest -v
@@ -27,8 +27,8 @@ pytest не требуются. Установка зависимостей тр
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe threat_monitor.py --mode demo
+.\.venv\Scripts\python.exe -m pip install -r requirements_advanced.txt
+.\.venv\Scripts\python.exe threat_monitor_advanced.py --mode demo
 .\.venv\Scripts\python.exe -m unittest -v
 ```
 
@@ -40,7 +40,7 @@ Vulners и CVSS для этого сценария не нужны.
 
 | Режим | Suricata | VirusTotal |
 | --- | --- | --- |
-| `demo` | Синтетический `eve.json`, 39 событий | Временный локальный HTTP-сервер с придуманными ответами из `virustotal_demo.json` |
+| `demo` | Синтетический `eve.advanced.json`, 39 событий | Временный локальный HTTP-сервер с придуманными ответами из `virustotal_demo_advanced.json` |
 | `live` | Указанный пользователем EVE JSON | Настоящий HTTPS API v3 с личным `VT_API_KEY` |
 
 В демонстрации запросы через `requests` реально выполняются, но только к
@@ -61,8 +61,8 @@ Vulners и CVSS для этого сценария не нужны.
 | Минимум два источника | EVE JSON + HTTP API VirusTotal; в готовом примере API локальный и учебный |
 | Сбор и анализ | `load_eve`, `collect_api`, `summarize_logs`, `correlate_threats` |
 | Простая реакция | Консольные уведомления и имитация блокировки |
-| JSON или CSV | `report.json` и `findings.csv` |
-| График PNG | `top_ips.png` |
+| JSON или CSV | `report_advanced.json` и `findings_advanced.csv` |
+| График PNG | `top_ips_advanced.png` |
 | Описание | Этот README |
 
 Используются `requests` для API, `json` для входных данных и отчета, `pandas`
@@ -84,8 +84,8 @@ Vulners и CVSS для этого сценария не нужны.
 
 #### Формула risk score
 
-Все коэффициенты, нормировки и границы хранятся в `config.example.json`,
-а для локальных изменений — в игнорируемом Git файле `config.json`.
+Все коэффициенты, нормировки и границы хранятся в `config_advanced.example.json`,
+а для локальных изменений — в игнорируемом Git файле `config_advanced.json`.
 Стандартная формула:
 
 ```text
@@ -153,7 +153,7 @@ alert, DNS-запросы и flow, отнесенные к IP; DNS-ответы 
 | CLI через argparse | `--config`, `--mode`, `--log`, `--output`, `--format`, пороги, лимит запросов, таймаут |
 | Продолжение при ошибках | Обрабатываются отсутствующий/поврежденный лог, таймаут, сеть, HTTP 401/403/404/429, некорректный JSON API |
 | Журналирование | Стандартный `logging`, UTF-8 `monitor.log`, UTC-время и уровни сообщений |
-| Автотесты | `test_threat_monitor.py`, 47 тестов unittest, все прошли при подготовке |
+| Автотесты | `test_threat_monitor_advanced.py`, 47 тестов unittest, все прошли при подготовке |
 
 Поврежденные строки лога пропускаются, остальные анализируются. Если лог
 отсутствует или полностью поврежден, API продолжает работать по списку
@@ -172,14 +172,14 @@ alert, DNS-запросы и flow, отнесенные к IP; DNS-ответы 
 #### Настройка
 
 Для демонстрации изменения файлов не нужны: автоматически используется
-`config.example.json`. Чтобы настроить локальный запуск:
+`config_advanced.example.json`. Чтобы настроить локальный запуск:
 
 ```powershell
-Copy-Item config.example.json config.json
-Copy-Item .env.example .env
+Copy-Item config_advanced.example.json config_advanced.json
+Copy-Item .env.advanced.example .env.advanced
 ```
 
-В `.env` локально указываются:
+В `.env.advanced` локально указываются:
 
 ```dotenv
 VT_API_KEY=ВАШ_ЛИЧНЫЙ_КЛЮЧ
@@ -187,8 +187,8 @@ TELEGRAM_BOT_TOKEN=ТОКЕН_СВОЕГО_БОТА
 TELEGRAM_CHAT_ID=ИДЕНТИФИКАТОР_СВОЕГО_ЧАТА
 ```
 
-В поставляемом `.env.example` значения пустые. Для demo они не нужны.
-`.env` и `config.json` исключены в `.gitignore`. Код также поддерживает
+В поставляемом `.env.advanced.example` значения пустые. Для demo они не нужны.
+`.env.advanced` и `config_advanced.json` исключены в `.gitignore`. Код также поддерживает
 переменные окружения; они имеют приоритет над `.env`. Расширения переменных
 и многострочные значения в `.env` не используются. Ключи не включаются в
 отчеты и сообщения журнала.
@@ -203,19 +203,19 @@ TELEGRAM_CHAT_ID=ИДЕНТИФИКАТОР_СВОЕГО_ЧАТА
 
 ```bash
 # Базовая часть и оба дополнительных блока, JSON + CSV и оба PNG:
-python threat_monitor.py --mode demo
+python threat_monitor_advanced.py --mode demo
 
 # Только CSV в отдельную папку, измененный DNS-порог:
-python threat_monitor.py --format csv --dns-threshold 15 --output csv_results
+python threat_monitor_advanced.py --format csv --dns-threshold 15 --output csv_results
 
 # Другой конфигурационный файл:
-python threat_monitor.py --config config.json
+python threat_monitor_advanced.py --config config.json
 
 # Другой входной лог и пороги:
-python threat_monitor.py --log eve.json --dns-window 60 --vt-threshold 3
+python threat_monitor_advanced.py --log eve.json --dns-window 60 --vt-threshold 3
 
 # Справка и автотесты:
-python threat_monitor.py --help
+python threat_monitor_advanced.py --help
 python -m unittest -v
 ```
 
@@ -230,14 +230,14 @@ python -m unittest -v
 в локальном `.env`, поместите реальный EVE JSON в `local_logs/eve.json`:
 
 ```bash
-python threat_monitor.py --mode live --log local_logs/eve.json --output live_results
+python threat_monitor_advanced.py --mode live --log local_logs/eve.json --output live_results
 ```
 
 Если лог недоступен, можно явно выбрать публичный IP для репутационной
 проверки:
 
 ```bash
-python threat_monitor.py --mode live --log missing.json --ip 8.8.8.8 --output live_results
+python threat_monitor_advanced.py --mode live --log missing.json --ip 8.8.8.8 --output live_results
 ```
 
 Запрашиваются только публичные unicast IP. Адреса учебного примера находятся
@@ -297,21 +297,21 @@ Telegram включается только явно через `--telegram` ил
 
 | Файл | Назначение |
 | --- | --- |
-| `threat_monitor.py` | Сбор, корреляция, риск, реакция, logging, отчеты и графики |
-| `demo_api.py` | Временная локальная модель VirusTotal HTTP API |
-| `test_threat_monitor.py` | Автотесты анализа, риска, конфигурации, HTTP и отказов источников |
-| `requirements.txt` | requests, pandas, matplotlib |
-| `config.example.json` | Безопасный пример всех рабочих настроек |
-| `.env.example` | Пустой пример реквизитов; реальные значения только в локальном `.env` |
+| `threat_monitor_advanced.py` | Сбор, корреляция, риск, реакция, logging, отчеты и графики |
+| `demo_api_advanced.py` | Временная локальная модель VirusTotal HTTP API |
+| `test_threat_monitor_advanced.py` | Автотесты анализа, риска, конфигурации, HTTP и отказов источников |
+| `requirements_advanced.txt` | requests, pandas, matplotlib |
+| `config.example_advanced.json` | Безопасный пример всех рабочих настроек |
+| `.env.advanced.example` | Пустой пример реквизитов; реальные значения только в локальном `.env` |
 | `.gitignore` | Исключение ключей и локальных рабочих файлов |
-| `eve.json` | Синтетический EVE JSON Lines |
-| `virustotal_demo.json` | Придуманные ответы API |
-| `report.json` | Подробный отчет с моделью риска, факторами, источниками и реакциями |
-| `findings.csv` | Таблица угроз с оценкой и уровнем риска, UTF-8 с BOM для Excel |
-| `actions.jsonl` | Журнал решений, одна JSON-строка на IP |
-| `top_ips.png` | Основной график |
-| `risk_levels.png` | Дополнительный график для блока А |
-| `example_run.log` | Копия журнала успешного учебного запуска |
+| `eve_advanced.json` | Синтетический EVE JSON Lines |
+| `virustotal_demo_advanced.json` | Придуманные ответы API |
+| `report_advanced.json` | Подробный отчет с моделью риска, факторами, источниками и реакциями |
+| `findings_advanced.csv` | Таблица угроз с оценкой и уровнем риска, UTF-8 с BOM для Excel |
+| `actions_advanced.jsonl` | Журнал решений, одна JSON-строка на IP |
+| `top_ips_advanced.png` | Основной график |
+| `risk_levels_advanced.png` | Дополнительный график для блока А |
+| `example_run_advanced.log` | Копия журнала успешного учебного запуска |
 | `README.md` | Описание, блоки А/Б, формула и команды |
 
 Текущий `monitor.log` создается при запуске и исключен из Git. В отчете
@@ -334,20 +334,20 @@ matplotlib 3.10.8. Исходники проверены по грамматик
 
 ## Как сдать обе версии в том же репозитории
 
-Этот архив содержит самостоятельную расширенную версию в папке `advanced`.
+Этот архив содержит самостоятельную расширенную версию в папке `Задание повышенной сложности`.
 Архив базового задания содержит папку `base`. Распакуйте оба архива в одну
 общую папку: получится репозиторий с общим README и двумя версиями проекта.
 У каждой версии свои данные, отчеты и графики.
 
-1. Загрузите папки `base` и `advanced` и общий README в тот же репозиторий GitHub.
-2. В `advanced` включите тесты, `config.example.json`, `.env.example` и `.gitignore`.
+1. Загрузите папки `base` и `Задание повышенной сложности` и общий README в тот же репозиторий GitHub.
+2. В `Задание повышенной сложности` включите тесты, `config.example.json`, `.env.example` и `.gitignore`.
    Свои локальные `.env` и `config.json` в репозиторий не добавляйте.
-3. Для повторного запуска расширенной версии перейдите в `advanced`:
+3. Для повторного запуска расширенной версии перейдите в `Задание повышенной сложности`:
 
 ```bash
-cd advanced
-python -m pip install -r requirements.txt
-python threat_monitor.py --mode demo
+cd "Задание повышенной сложности"
+python -m pip install -r requirements_advanced.txt
+python threat_monitor_advanced.py --mode demo
 python -m unittest -v
 ```
 
