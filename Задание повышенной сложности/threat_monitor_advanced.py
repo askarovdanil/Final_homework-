@@ -472,10 +472,10 @@ def load_eve(path, logger):
 
 
 def peak_window(records, seconds):
- 
+
     """Найти максимальное число событий в замкнутом скользящем окне
     Обе временные границы включаются; исходные записи не изменяются"""
-   
+
     if not records:
         return {"count": 0, "lines": [], "start": None, "end": None}
     records = sorted(records, key=lambda row: row["timestamp"])
