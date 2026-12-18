@@ -518,10 +518,9 @@ def simulate_response(findings: List[Finding]) -> List[Dict[str, Any]]:
         )
     return actions
 def telegram_notification(actions, enabled=False, timeout=10.0):
-        """Отправить сводку в Telegram при явном включении уведомлений.
-    Без enabled=True функция не обращается к внешнему сервису"""
+        """Отправить сводку в Telegram при включенных уведомлениях"""
         if not enabled:
-        return {"channel": "telegram", "status": "disabled"}
+            return {"channel": "telegram", "status": "disabled"}
     if not actions:
         return {"channel": "telegram", "status": "skipped_no_findings"}
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
