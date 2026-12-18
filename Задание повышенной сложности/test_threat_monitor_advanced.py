@@ -103,7 +103,7 @@ class LogAnalysisTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             monitor.parse_timestamp("2026-01-01T10:00:00")
 
-    #Разделение по календарным минутам пропустило бы этот DNS-всплеск
+    # Разделение по календарным минутам пропустило бы этот DNS-всплеск
     def test_sliding_window_crosses_minute_boundary(self):
         records = [
             small_event(57 + index * 3, line=index + 1) for index in range(12)
@@ -112,7 +112,7 @@ class LogAnalysisTests(unittest.TestCase):
         self.assertEqual(peak["count"], 12)
         self.assertEqual(len(peak["lines"]), 12)
 
-    #Разница в одну сотую секунды проверяет включение границы окна
+    # Разница в одну сотую секунды проверяет включение границы окна
     def test_exact_window_boundary_is_inclusive(self):
         self.assertEqual(
             monitor.peak_window([small_event(0), small_event(60)], 60)[
@@ -210,7 +210,7 @@ class RiskTests(unittest.TestCase):
             self.config,
             "198.51.100.10",
         )
-        #Нормированные T=1, F=0.3 и A=1 дают 82.5 балла
+        # Нормированные T=1, F=0.3 и A=1 дают 82.5 балла
         self.assertEqual(risk["risk_score"], 82.5)
         self.assertEqual(risk["risk_level_key"], "critical")
         self.assertEqual(len(risk["risk_factors"]), 3)
@@ -294,7 +294,7 @@ class RiskTests(unittest.TestCase):
 class ApiTests(unittest.TestCase):
     """Проверки HTTP-клиента без обращения к настоящему VirusTotal."""
 
-    #Реальный HTTP в этом тесте ограничен локальным адресом 127.0.0.1
+    # Реальный HTTP в этом тесте ограничен локальным адресом 127.0.0.1
     def test_local_http_api_returns_synthetic_stats(self):
         with demo_api(FIXTURE) as base_url:
             with monitor.VirusTotalClient(base_url, local_demo=True) as client:
@@ -357,7 +357,7 @@ class ApiTests(unittest.TestCase):
                     client.lookup("192.0.2.200")
         self.assertEqual(error.exception.status_code, 404)
 
-    #После 429 следующий адрес должен остаться в списке непроверенных
+    # После 429 следующий адрес должен остаться в списке непроверенных
     def test_http_429_stops_polling_and_records_unchecked_ips(self):
         config = settings()
         metadata = {"candidate_ips": ["8.8.8.8", "1.1.1.1"], "issues": []}
@@ -529,7 +529,7 @@ class IntegrationTests(unittest.TestCase):
                     2,
                 )
 
-    #Сбой журнала не должен останавливать независимый источник API
+    # Сбой журнала не должен останавливать независимый источник API
     def test_missing_log_still_uses_api_and_writes_outputs(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
@@ -619,7 +619,7 @@ class IntegrationTests(unittest.TestCase):
     def test_secrets_are_not_written_to_reports_or_log(self):
         with tempfile.TemporaryDirectory() as directory:
            
-            #Контрольная строка должна отсутствовать во всех выходных файлах.
+            # Контрольная строка должна отсутствовать во всех выходных файлах.
             
             marker = "secret-canary-must-stay-private"
             with patch.dict(
