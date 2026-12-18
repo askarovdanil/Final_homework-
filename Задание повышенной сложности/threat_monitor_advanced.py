@@ -252,7 +252,7 @@ def load_config(args):
         raise ValueError("Не удалось прочитать JSON-конфигурацию") from None
     if not isinstance(config, dict):
         raise ValueError("Конфигурация должна содержать JSON-объект")
-    #Значения None означают, что пользователь не задавал параметр в CLI
+    # Значения None означают, что пользователь не задавал параметр в CLI
     overrides = {
         "mode": args.mode,
         "report_format": args.format,
