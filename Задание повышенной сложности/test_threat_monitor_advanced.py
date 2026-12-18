@@ -618,9 +618,7 @@ class IntegrationTests(unittest.TestCase):
 
     def test_secrets_are_not_written_to_reports_or_log(self):
         with tempfile.TemporaryDirectory() as directory:
-           
             # Контрольная строка должна отсутствовать во всех выходных файлах.
-            
             marker = "secret-canary-must-stay-private"
             with patch.dict(
                 os.environ, {name: marker for name in monitor.SECRET_NAMES}
